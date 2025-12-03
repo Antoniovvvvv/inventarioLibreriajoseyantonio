@@ -1,0 +1,120 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}Lista de Autores - Librería{% endblock %}
+
+{% block content %}
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">
+        <i class="fas fa-user-tie"></i> Autores
+    </h1>
+    <a href="{% url 'gestorProductos:autor_create' %}" class="d-none d-sm-inline-block btn btn-sm btn-success shadow-sm">
+        <i class="fas fa-user-plus fa-sm text-white-50"></i> Agregar Autor
+    </a>
+</div>
+
+<!-- Búsqueda -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-body">
+                <form method="get" class="form-inline">
+                    <div class="input-group" style="width: 100%;">
+                        <input type="text" name="search" class="form-control bg-light border-0" 
+                               placeholder="Buscar por nombre o apellido..." 
+                               value="{{ search }}">
+                        <div class="input-group-append">
+                            <button class="btn btn-success" type="submit">
+                                <i class="fas fa-search fa-sm"></i> Buscar
+                            </button>
+                            {% if search %}
+                            <a href="{% url 'gestorProductos:autor_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-times fa-sm"></i> Limpiar
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- DataTales Example -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-success">Listado de Autores</h6>
+    </div>
+    <div class="card-body">
+        {% if autores %}
+        <div class="table-responsive">
+            <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre Completo</th>
+                        <th>Libros Publicados</th>
+                        <th>Fecha Registro</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for autor in autores %}
+                    <tr>
+                        <td>{{ autor.id }}</td>
+                        <td><strong>{{ autor }}</strong></td>
+                        <td>
+                            <span class="badge badge-primary badge-pill">{{ autor.libros.count }}</span>
+                        </td>
+                        <td>{{ autor.fecha_creacion|date:"d/m/Y" }}</td>
+                        <td>
+                            <a href="{% url 'gestorProductos:autor_detail' autor.pk %}" 
+                               class="btn btn-info btn-sm" title="Ver">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{% url 'gestorProductos:autor_update' autor.pk %}" 
+                               class="btn btn-warning btn-sm" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="{% url 'gestorProductos:autor_delete' autor.pk %}" 
+                               class="btn btn-danger btn-sm" title="Eliminar">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-user-slash fa-4x text-gray-300 mb-3"></i>
+            <p class="text-muted">
+                {% if search %}
+                    No se encontraron autores con el término "{{ search }}"
+                {% else %}
+                    No hay autores registrados aún.
+                {% endif %}
+            </p>
+            <a href="{% url 'gestorProductos:autor_create' %}" class="btn btn-success">
+                <i class="fas fa-user-plus"></i> Agregar Primer Autor
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('#dataTable').DataTable({
+        language: {
+            url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json'
+        },
+        order: [[0, 'desc']],
+        pageLength: 10
+    });
+});
+</script>
+{% endblock %}

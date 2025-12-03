@@ -1,0 +1,156 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}{{ accion }} Libro - Librería{% endblock %}
+
+{% block content %}
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">
+        <i class="fas fa-{% if libro %}edit{% else %}plus-circle{% endif %}"></i> 
+        {{ accion }} Libro
+    </h1>
+    <a href="{% url 'gestorProductos:libro_list' %}" class="d-none d-sm-inline-block btn btn-sm btn-secondary shadow-sm">
+        <i class="fas fa-arrow-left fa-sm text-white-50"></i> Volver a la Lista
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Formulario -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Información del Libro</h6>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="form-group">
+                        <label for="nombre">Título del Libro *</label>
+                        <input type="text" class="form-control" id="nombre" name="nombre" 
+                               value="{{ libro.nombre|default:'' }}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="descripcion">Descripción *</label>
+                        <textarea class="form-control" id="descripcion" name="descripcion" 
+                                  rows="4" required>{{ libro.descripcion|default:'' }}</textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="autor">Autor *</label>
+                                <select class="form-control" id="autor" name="autor" required>
+                                    <option value="">Seleccione un autor</option>
+                                    {% for autor in autores %}
+                                    <option value="{{ autor.id }}" 
+                                        {% if libro and libro.autor.id == autor.id %}selected{% endif %}>
+                                        {{ autor }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                {% if not autores %}
+                                <small class="text-danger">
+                                    No hay autores registrados. 
+                                    {% if user.is_staff %}
+                                    <a href="{% url 'gestorProductos:autor_create' %}" target="_blank">Crear autor</a>
+                                    {% else %}
+                                    Contacta al administrador.
+                                    {% endif %}
+                                </small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="precio">Precio *</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text">$</span>
+                                    </div>
+                                    <input type="number" class="form-control" id="precio" name="precio" 
+                                           step="0.01" min="0" value="{{ libro.precio|default:'0.00' }}" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="isbn">ISBN</label>
+                                <input type="text" class="form-control" id="isbn" name="isbn" 
+                                       value="{{ libro.isbn|default:'' }}" maxlength="13"
+                                       placeholder="978-3-16-148410-0">
+                                <small class="form-text text-muted">Opcional - Código de 13 dígitos</small>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="stock">Stock</label>
+                                <input type="number" class="form-control" id="stock" name="stock" 
+                                       min="0" value="{{ libro.stock|default:'0' }}">
+                                <small class="form-text text-muted">Cantidad disponible en inventario</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <button type="submit" class="btn btn-primary btn-icon-split">
+                        <span class="icon text-white-50">
+                            <i class="fas fa-save"></i>
+                        </span>
+                        <span class="text">{{ accion }} Libro</span>
+                    </button>
+                    <a href="{% url 'gestorProductos:libro_list' %}" class="btn btn-secondary btn-icon-split">
+                        <span class="icon text-white-50">
+                            <i class="fas fa-arrow-left"></i>
+                        </span>
+                        <span class="text">Cancelar</span>
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        {% if libro %}
+        <!-- Información Adicional -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Información de Registro</h6>
+            </div>
+            <div class="card-body">
+                <p class="mb-2"><strong>Creado por:</strong> {{ libro.creado_por.username }}</p>
+                <p class="mb-2"><strong>Fecha de creación:</strong><br>{{ libro.fecha_creacion|date:"d/m/Y H:i" }}</p>
+                <p class="mb-0"><strong>Última actualización:</strong><br>{{ libro.fecha_actualizacion|date:"d/m/Y H:i" }}</p>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Ayuda -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-info">
+                    <i class="fas fa-info-circle"></i> Ayuda
+                </h6>
+            </div>
+            <div class="card-body">
+                <p class="small mb-2"><strong>Campos obligatorios (*)</strong></p>
+                <ul class="small mb-0">
+                    <li>Título del libro</li>
+                    <li>Descripción</li>
+                    <li>Autor</li>
+                    <li>Precio</li>
+                </ul>
+                <hr>
+                <p class="small mb-0"><strong>Campos opcionales:</strong> ISBN y Stock</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

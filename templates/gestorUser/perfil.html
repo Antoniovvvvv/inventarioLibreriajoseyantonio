@@ -1,0 +1,165 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}Mi Perfil - Librería{% endblock %}
+
+{% block content %}
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">
+        <i class="fas fa-user-circle"></i> Mi Perfil
+    </h1>
+    <a href="{% url 'gestorUser:dashboard' %}" class="d-none d-sm-inline-block btn btn-sm btn-secondary shadow-sm">
+        <i class="fas fa-arrow-left fa-sm text-white-50"></i> Volver al Dashboard
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Formulario de Perfil -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Información Personal</h6>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="username">Usuario</label>
+                                <input type="text" class="form-control bg-light" id="username" 
+                                       value="{{ user.username }}" disabled>
+                                <small class="form-text text-muted">El nombre de usuario no se puede cambiar</small>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="email">Email</label>
+                                <input type="email" class="form-control" id="email" 
+                                       name="email" value="{{ user.email }}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="first_name">Nombre</label>
+                                <input type="text" class="form-control" id="first_name" 
+                                       name="first_name" value="{{ user.first_name }}">
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="last_name">Apellido</label>
+                                <input type="text" class="form-control" id="last_name" 
+                                       name="last_name" value="{{ user.last_name }}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="telefono">Teléfono</label>
+                                <input type="text" class="form-control" id="telefono" 
+                                       name="telefono" value="{{ perfil.telefono|default:'' }}">
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="rol">Rol</label>
+                                <input type="text" class="form-control bg-light" id="rol" 
+                                       value="{% if user.is_staff %}Administrador{% else %}Usuario Normal{% endif %}" 
+                                       disabled>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="direccion">Dirección</label>
+                        <input type="text" class="form-control" id="direccion" 
+                               name="direccion" value="{{ perfil.direccion|default:'' }}">
+                    </div>
+                    
+                    <hr>
+                    
+                    <button type="submit" class="btn btn-primary btn-icon-split">
+                        <span class="icon text-white-50">
+                            <i class="fas fa-save"></i>
+                        </span>
+                        <span class="text">Guardar Cambios</span>
+                    </button>
+                    <a href="{% url 'gestorUser:dashboard' %}" class="btn btn-secondary btn-icon-split">
+                        <span class="icon text-white-50">
+                            <i class="fas fa-arrow-left"></i>
+                        </span>
+                        <span class="text">Cancelar</span>
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Foto de Perfil -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Foto de Perfil</h6>
+            </div>
+            <div class="card-body text-center">
+                <i class="fas fa-user-circle fa-5x text-gray-300 mb-3"></i>
+                <p class="text-muted small">Próximamente: Subir foto de perfil</p>
+            </div>
+        </div>
+        
+        <!-- Información de la Cuenta -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 bg-info">
+                <h6 class="m-0 font-weight-bold text-white">
+                    <i class="fas fa-info-circle"></i> Información de la Cuenta
+                </h6>
+            </div>
+            <div class="card-body">
+                <p class="small mb-2">
+                    <strong>Fecha de registro:</strong><br>
+                    {{ user.date_joined|date:"d/m/Y H:i" }}
+                </p>
+                <p class="small mb-2">
+                    <strong>Último acceso:</strong><br>
+                    {{ user.last_login|date:"d/m/Y H:i" }}
+                </p>
+                <p class="small mb-0">
+                    <strong>Estado:</strong> 
+                    {% if user.is_active %}
+                        <span class="badge badge-success">Activo</span>
+                    {% else %}
+                        <span class="badge badge-danger">Inactivo</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        
+        <!-- Estadísticas -->
+        {% if not user.is_staff %}
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 bg-primary">
+                <h6 class="m-0 font-weight-bold text-white">
+                    <i class="fas fa-chart-bar"></i> Mis Estadísticas
+                </h6>
+            </div>
+            <div class="card-body">
+                <p class="small mb-0">
+                    <strong>Libros registrados:</strong> 
+                    <span class="badge badge-primary badge-pill">{{ user.libros_creados.count }}</span>
+                </p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

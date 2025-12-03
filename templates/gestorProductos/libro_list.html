@@ -1,0 +1,136 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}Lista de Libros - Librería{% endblock %}
+
+{% block content %}
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">
+        <i class="fas fa-book"></i> {% if es_admin %}Todos los Libros{% else %}Mis Libros{% endif %}
+    </h1>
+    <a href="{% url 'gestorProductos:libro_create' %}" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
+        <i class="fas fa-plus fa-sm text-white-50"></i> Agregar Libro
+    </a>
+</div>
+
+<!-- Búsqueda -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-body">
+                <form method="get" class="form-inline">
+                    <div class="input-group" style="width: 100%;">
+                        <input type="text" name="search" class="form-control bg-light border-0" 
+                               placeholder="Buscar por título, autor o ISBN..." 
+                               value="{{ search }}">
+                        <div class="input-group-append">
+                            <button class="btn btn-primary" type="submit">
+                                <i class="fas fa-search fa-sm"></i> Buscar
+                            </button>
+                            {% if search %}
+                            <a href="{% url 'gestorProductos:libro_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-times fa-sm"></i> Limpiar
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- DataTales Example -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Listado de Libros</h6>
+    </div>
+    <div class="card-body">
+        {% if libros %}
+        <div class="table-responsive">
+            <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Título</th>
+                        <th>Autor</th>
+                        <th>Precio</th>
+                        <th>Stock</th>
+                        {% if es_admin %}
+                        <th>Creado por</th>
+                        {% endif %}
+                        <th>Fecha</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for libro in libros %}
+                    <tr>
+                        <td>{{ libro.id }}</td>
+                        <td><strong>{{ libro.nombre }}</strong></td>
+                        <td>{{ libro.autor }}</td>
+                        <td>${{ libro.precio }}</td>
+                        <td>
+                            {% if libro.stock > 0 %}
+                                <span class="badge badge-success">{{ libro.stock }}</span>
+                            {% else %}
+                                <span class="badge badge-danger">Sin stock</span>
+                            {% endif %}
+                        </td>
+                        {% if es_admin %}
+                        <td>{{ libro.creado_por.username }}</td>
+                        {% endif %}
+                        <td>{{ libro.fecha_creacion|date:"d/m/Y" }}</td>
+                        <td>
+                            <a href="{% url 'gestorProductos:libro_detail' libro.pk %}" 
+                               class="btn btn-info btn-sm" title="Ver">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{% url 'gestorProductos:libro_update' libro.pk %}" 
+                               class="btn btn-warning btn-sm" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            {% if es_admin %}
+                            <a href="{% url 'gestorProductos:libro_delete' libro.pk %}" 
+                               class="btn btn-danger btn-sm" title="Eliminar">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-inbox fa-4x text-gray-300 mb-3"></i>
+            <p class="text-muted">
+                {% if search %}
+                    No se encontraron libros con el término "{{ search }}"
+                {% else %}
+                    No hay libros registrados aún.
+                {% endif %}
+            </p>
+            <a href="{% url 'gestorProductos:libro_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus-circle"></i> Agregar Primer Libro
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('#dataTable').DataTable({
+        language: {
+            url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json'
+        },
+        order: [[0, 'desc']],
+        pageLength: 10
+    });
+});
+</script>
+{% endblock %}

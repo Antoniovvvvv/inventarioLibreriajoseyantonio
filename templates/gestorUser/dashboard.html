@@ -1,0 +1,142 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}Mi Dashboard - Librería{% endblock %}
+
+{% block content %}
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Mi Dashboard</h1>
+    <a href="{% url 'gestorProductos:libro_create' %}" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
+        <i class="fas fa-plus fa-sm text-white-50"></i> Agregar Libro
+    </a>
+</div>
+
+<!-- Content Row -->
+<div class="row">
+
+    <!-- Mis Libros Card -->
+    <div class="col-xl-6 col-md-6 mb-4">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            Mis Libros Registrados</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_mis_libros }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-book fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Card -->
+    <div class="col-xl-6 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            Tipo de Usuario</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">Usuario Estándar</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-user fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Content Row -->
+<div class="row">
+
+    <!-- Mis Libros Table -->
+    <div class="col-xl-12 col-lg-12">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">Mis Últimos Libros</h6>
+            </div>
+            <div class="card-body">
+                {% if mis_libros %}
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>Título</th>
+                                <th>Autor</th>
+                                <th>Precio</th>
+                                <th>Fecha Creación</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for libro in mis_libros %}
+                            <tr>
+                                <td>{{ libro.nombre }}</td>
+                                <td>{{ libro.autor }}</td>
+                                <td>${{ libro.precio }}</td>
+                                <td>{{ libro.fecha_creacion|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    <a href="{% url 'gestorProductos:libro_detail' libro.pk %}" class="btn btn-info btn-sm">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{% url 'gestorProductos:libro_update' libro.pk %}" class="btn btn-warning btn-sm">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-inbox fa-4x text-gray-300 mb-3"></i>
+                    <p class="text-muted">Aún no has registrado ningún libro.</p>
+                    <a href="{% url 'gestorProductos:libro_create' %}" class="btn btn-primary">
+                        <i class="fas fa-plus-circle"></i> Agregar Mi Primer Libro
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Permisos de Usuario -->
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-warning">
+                    <i class="fas fa-exclamation-triangle"></i> Permisos de Usuario Estándar
+                </h6>
+            </div>
+            <div class="card-body">
+                <ul>
+                    <li>Puedes crear, ver y editar tus propios libros</li>
+                    <li>NO puedes eliminar libros</li>
+                    <li>NO puedes gestionar autores</li>
+                    <li>Solo ves los libros que tú has creado</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('#dataTable').DataTable({
+        language: {
+            url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json'
+        }
+    });
+});
+</script>
+{% endblock %}

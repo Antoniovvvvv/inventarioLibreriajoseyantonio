@@ -1,0 +1,118 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}{{ accion }} Autor - Librería{% endblock %}
+
+{% block content %}
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">
+        <i class="fas fa-{% if autor %}edit{% else %}user-plus{% endif %}"></i> 
+        {{ accion }} Autor
+    </h1>
+    <a href="{% url 'gestorProductos:autor_list' %}" 
+       class="d-none d-sm-inline-block btn btn-sm btn-secondary shadow-sm">
+        <i class="fas fa-arrow-left fa-sm text-white-50"></i> Volver a la Lista
+    </a>
+</div>
+
+<div class="row">
+    <!-- Formulario -->
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-success">Información del Autor</h6>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="nombre">Nombre *</label>
+                                <input type="text" class="form-control" id="nombre" name="nombre" 
+                                       value="{{ autor.nombre|default:'' }}" required>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="apellidos">Apellidos *</label>
+                                <input type="text" class="form-control" id="apellidos" name="apellidos" 
+                                       value="{{ autor.apellidos|default:'' }}" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="descripcion">Descripción / Biografía</label>
+                        <textarea class="form-control" id="descripcion" name="descripcion" rows="5" 
+                                  placeholder="Escribe una breve biografía del autor...">{{ autor.descripcion|default:'' }}</textarea>
+                        <small class="form-text text-muted">
+                            Opcional - Información sobre la carrera y obras del autor
+                        </small>
+                    </div>
+                    
+                    <hr>
+                    
+                    <button type="submit" class="btn btn-success btn-icon-split">
+                        <span class="icon text-white-50">
+                            <i class="fas fa-save"></i>
+                        </span>
+                        <span class="text">{{ accion }} Autor</span>
+                    </button>
+                    
+                    <a href="{% url 'gestorProductos:autor_list' %}" class="btn btn-secondary btn-icon-split">
+                        <span class="icon text-white-50">
+                            <i class="fas fa-arrow-left"></i>
+                        </span>
+                        <span class="text">Cancelar</span>
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Lateral derecho -->
+    <div class="col-lg-4">
+        {% if autor %}
+        <!-- Información Adicional -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-success">Información Adicional</h6>
+            </div>
+            <div class="card-body">
+                <p class="mb-2">
+                    <strong>Fecha de registro:</strong><br>
+                    {{ autor.fecha_creacion|date:"d/m/Y H:i" }}
+                </p>
+                <p class="mb-0">
+                    <strong>Libros publicados:</strong> 
+                    <span class="badge badge-primary badge-pill">{{ autor.libros.count }}</span>
+                </p>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Ayuda -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 bg-info">
+                <h6 class="m-0 font-weight-bold text-white">
+                    <i class="fas fa-info-circle"></i> Ayuda
+                </h6>
+            </div>
+            <div class="card-body">
+                <p class="small mb-2"><strong>Campos obligatorios (*)</strong></p>
+                <ul class="small mb-0">
+                    <li>Nombre del autor</li>
+                    <li>Apellidos del autor</li>
+                </ul>
+                <hr>
+                <p class="small mb-0">
+                    <strong>Campo opcional:</strong> Descripción/Biografía
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

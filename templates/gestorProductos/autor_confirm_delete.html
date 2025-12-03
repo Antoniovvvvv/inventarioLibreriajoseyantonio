@@ -1,0 +1,76 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}Eliminar Autor - Librería{% endblock %}
+
+{% block content %}
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">
+        <i class="fas fa-exclamation-triangle text-danger"></i> Confirmar Eliminación
+    </h1>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow mb-4 border-left-danger">
+            <div class="card-header py-3 bg-danger">
+                <h6 class="m-0 font-weight-bold text-white">
+                    <i class="fas fa-user-times"></i> Eliminar Autor
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning" role="alert">
+                    <i class="fas fa-exclamation-triangle"></i> 
+                    <strong>Atención:</strong> Esta acción no se puede deshacer.
+                </div>
+                
+                <h5 class="mb-3">¿Estás seguro que deseas eliminar este autor?</h5>
+                
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <p class="mb-2"><strong>Nombre completo:</strong> {{ autor }}</p>
+                        <p class="mb-2">
+                            <strong>Libros asociados:</strong> 
+                            <span class="badge badge-primary badge-pill">{{ autor.libros.count }}</span>
+                        </p>
+                        <p class="mb-0"><strong>Fecha de registro:</strong> {{ autor.fecha_creacion|date:"d/m/Y" }}</p>
+                    </div>
+                </div>
+                
+                {% if autor.libros.count > 0 %}
+                <div class="alert alert-danger" role="alert">
+                    <strong><i class="fas fa-times-circle"></i> No se puede eliminar:</strong><br>
+                    Este autor tiene {{ autor.libros.count }} libro(s) asociado(s). 
+                    Primero debes eliminar o reasignar esos libros.
+                </div>
+                <a href="{% url 'gestorProductos:autor_detail' autor.pk %}" 
+                   class="btn btn-secondary btn-icon-split btn-block">
+                    <span class="icon text-white-50">
+                        <i class="fas fa-arrow-left"></i>
+                    </span>
+                    <span class="text">Volver al Autor</span>
+                </a>
+                {% else %}
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger btn-icon-split btn-block">
+                        <span class="icon text-white-50">
+                            <i class="fas fa-trash"></i>
+                        </span>
+                        <span class="text">Sí, Eliminar Autor</span>
+                    </button>
+                </form>
+                
+                <a href="{% url 'gestorProductos:autor_detail' autor.pk %}" 
+                   class="btn btn-secondary btn-icon-split btn-block mt-2">
+                    <span class="icon text-white-50">
+                        <i class="fas fa-times"></i>
+                    </span>
+                    <span class="text">Cancelar</span>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

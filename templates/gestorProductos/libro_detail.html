@@ -1,0 +1,148 @@
+{% extends 'base_admin.html' %}
+
+{% block title %}{{ libro.nombre }} - Librería{% endblock %}
+
+{% block content %}
+<!-- Page Heading -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">
+        <i class="fas fa-book"></i> {{ libro.nombre }}
+    </h1>
+    <div>
+        <a href="{% url 'gestorProductos:libro_update' libro.pk %}" 
+           class="d-none d-sm-inline-block btn btn-sm btn-warning shadow-sm">
+            <i class="fas fa-edit fa-sm text-white-50"></i> Editar
+        </a>
+        {% if es_admin %}
+        <a href="{% url 'gestorProductos:libro_delete' libro.pk %}" 
+           class="d-none d-sm-inline-block btn btn-sm btn-danger shadow-sm">
+            <i class="fas fa-trash fa-sm text-white-50"></i> Eliminar
+        </a>
+        {% endif %}
+        <a href="{% url 'gestorProductos:libro_list' %}" 
+           class="d-none d-sm-inline-block btn btn-sm btn-secondary shadow-sm">
+            <i class="fas fa-arrow-left fa-sm text-white-50"></i> Volver
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Información Principal -->
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Información del Libro</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th width="40%">Título:</th>
+                                <td><strong>{{ libro.nombre }}</strong></td>
+                            </tr>
+                            <tr>
+                                <th>Autor:</th>
+                                <td>
+                                    {% if es_admin %}
+                                    <a href="{% url 'gestorProductos:autor_detail' libro.autor.pk %}">
+                                        {{ libro.autor }}
+                                    </a>
+                                    {% else %}
+                                    {{ libro.autor }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Precio:</th>
+                                <td><span class="badge badge-success badge-pill">${{ libro.precio }}</span></td>
+                            </tr>
+                        </table>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th width="50%">Stock:</th>
+                                <td>
+                                    {% if libro.stock > 0 %}
+                                        <span class="badge badge-info">{{ libro.stock }} unidades</span>
+                                    {% else %}
+                                        <span class="badge badge-danger">Sin stock</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% if libro.isbn %}
+                            <tr>
+                                <th>ISBN:</th>
+                                <td>{{ libro.isbn }}</td>
+                            </tr>
+                            {% endif %}
+                        </table>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <h6 class="font-weight-bold text-primary">Descripción</h6>
+                <p class="text-justify">{{ libro.descripcion }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Información de Registro -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Información de Registro</h6>
+            </div>
+            <div class="card-body">
+                <p class="mb-2"><strong>Creado por:</strong><br>{{ libro.creado_por.username }}</p>
+                <p class="mb-2"><strong>Fecha de creación:</strong><br>{{ libro.fecha_creacion|date:"d/m/Y H:i" }}</p>
+                <p class="mb-0"><strong>Última actualización:</strong><br>{{ libro.fecha_actualizacion|date:"d/m/Y H:i" }}</p>
+            </div>
+        </div>
+        
+        <!-- Información del Autor -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 bg-info">
+                <h6 class="m-0 font-weight-bold text-white">
+                    <i class="fas fa-user-tie"></i> Sobre el Autor
+                </h6>
+            </div>
+            <div class="card-body">
+                <h6 class="font-weight-bold">{{ libro.autor }}</h6>
+                {% if libro.autor.descripcion %}
+                <p class="small">{{ libro.autor.descripcion|truncatewords:30 }}</p>
+                {% else %}
+                <p class="small text-muted">No hay descripción disponible.</p>
+                {% endif %}
+                {% if es_admin %}
+                <a href="{% url 'gestorProductos:autor_detail' libro.autor.pk %}" 
+                   class="btn btn-info btn-sm btn-block">
+                    Ver más del autor
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Acciones Rápidas -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 bg-secondary">
+                <h6 class="m-0 font-weight-bold text-white">
+                    <i class="fas fa-bolt"></i> Acciones Rápidas
+                </h6>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'gestorProductos:libro_create' %}" class="btn btn-primary btn-sm btn-block">
+                    <i class="fas fa-plus-circle"></i> Agregar Otro Libro
+                </a>
+                <a href="{% url 'gestorUser:dashboard' %}" class="btn btn-secondary btn-sm btn-block">
+                    <i class="fas fa-tachometer-alt"></i> Ir al Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
